@@ -192,7 +192,8 @@ public final class LauncherSettingsActivity extends Activity {
         String[] labels = new String[names.length + 1];
         labels[0] = getString(R.string.theme_builtin);
         String current = choices.getString(BundledThemes.CHOICE_KEY, null);
-        int checked = 0;
+        // A theme pushed over adb is none of these: nothing is checked, so Built-in is a deliberate choice.
+        int checked = current == null && customTheme() ? -1 : 0;
         for (int i = 0; i < names.length; i++) {
             labels[i + 1] = BundledThemes.label(names[i]);
             if (names[i].equals(current)) checked = i + 1;
@@ -204,10 +205,11 @@ public final class LauncherSettingsActivity extends Activity {
                     String name = which == 0 ? null : names[which - 1];
                     themeChoice.setEnabled(false);
                     // Off the main thread: a theme's pictures are a few MB to copy.
+                    android.content.Context app = getApplicationContext();
                     new Thread(() -> {
                         boolean ok;
                         try {
-                            BundledThemes.apply(this, name);
+                            BundledThemes.pick(app, name);
                             ok = true;
                         } catch (java.io.IOException e) {
                             ok = false;
@@ -227,9 +229,7 @@ public final class LauncherSettingsActivity extends Activity {
             Toast.makeText(this, R.string.theme_failed, Toast.LENGTH_LONG).show();
             return;
         }
-        if (name == null) choices.edit().remove(BundledThemes.CHOICE_KEY).commit();
-        else choices.edit().putString(BundledThemes.CHOICE_KEY, name).commit();
-        // Reading the config now takes in the new theme_revision, which resets the on-TV choices as a push does.
+        // pick() already saved the theme and moved the settings revision; show what it reset.
         Config current = Config.load(this);
         columns = current.columns;
         rowsBelowDock = current.rowsBelowDock;
@@ -237,7 +237,7 @@ public final class LauncherSettingsActivity extends Activity {
         clockFormat = current.clockFormat;
         animations = current.animations;
         advancedEffects = current.animations && current.advancedEffects;
-        changed();
+        setResult(RESULT_OK);
         Toast.makeText(this, R.string.theme_applied, Toast.LENGTH_SHORT).show();
         refresh();
     }
@@ -371,8 +371,8 @@ public final class LauncherSettingsActivity extends Activity {
         advancedChoice.setEnabled(animations);
         advancedChoice.setAlpha(animations ? 1f : 0.5f);
         String theme = choices.getString(BundledThemes.CHOICE_KEY, null);
-        themeChoice.setText(getString(R.string.theme_state,
-                theme == null ? getString(R.string.theme_builtin) : BundledThemes.label(theme)));
+        themeChoice.setText(getString(R.string.theme_state, theme != null ? BundledThemes.label(theme)
+                : customTheme() ? getString(R.string.theme_custom) : getString(R.string.theme_builtin)));
         String wallpaperCurrent = choices.getString(Config.WALLPAPER_CHOICE_KEY, null);
         wallpaperChoice.setText(getString(R.string.wallpaper_state,
                 "none".equals(wallpaperCurrent) ? getString(R.string.wallpaper_none)
@@ -380,6 +380,13 @@ public final class LauncherSettingsActivity extends Activity {
                         : getString(R.string.wallpaper_theme_default)));
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
         followThemeChoice.setSelected(!hasOnTvChoices());
+    }
+
+    /** A config.json that no bundled pick put there: pushed with tools/theme.sh. */
+    private boolean customTheme() {
+        File dir = Config.dir(this);
+        return choices.getString(BundledThemes.CHOICE_KEY, null) == null && dir != null
+                && new File(dir, Config.FILE_NAME).isFile();
     }
 
     private boolean hasOnTvChoices() {

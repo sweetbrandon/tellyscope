@@ -56,6 +56,7 @@
     <string name="theme_label">Theme</string>
     <string name="theme_state">Theme: %1$s</string>
     <string name="theme_builtin">Built-in</string>
+    <string name="theme_custom">Custom</string>
     <string name="theme_applied">Theme applied</string>
     <string name="theme_failed">Couldn\'t apply the theme: no storage for it</string>
     <string name="wallpaper_label">Wallpaper</string>

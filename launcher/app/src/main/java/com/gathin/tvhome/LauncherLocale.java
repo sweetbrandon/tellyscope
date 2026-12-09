@@ -26,7 +26,11 @@ final class LauncherLocale {
     /** base with the configured language, or base itself when locale is off. */
     static Context wrap(Context base) {
         Locale locale = parse(Config.load(base).locale);
-        if (locale == null) return base;
+        if (locale == null) {
+            // Fork: a theme picked on the TV keeps the process, so undo a locale an earlier config made the default.
+            Locale.setDefault(android.content.res.Resources.getSystem().getConfiguration().getLocales().get(0));
+            return base;
+        }
         // Formatters that take no Context (the clock's date, the lunar line) follow the default locale.
         Locale.setDefault(locale);
         Configuration c = new Configuration(base.getResources().getConfiguration());
