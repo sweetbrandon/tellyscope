@@ -246,7 +246,7 @@ internal fun made(maker: String?, model: String?): String {
 }
 
 /** The name the user gave the TV, else its model: a network id like "xgimi-projector" means little. */
-internal fun name(d: Device) = d.nickname ?: d.model ?: networkName(d)
+internal fun name(d: Device) = d.nickname ?: d.deviceName ?: d.model ?: networkName(d)
 
 internal fun networkName(d: Device) = d.hit.hostname ?: d.model ?: d.hit.ip
 

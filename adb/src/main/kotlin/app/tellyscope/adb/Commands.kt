@@ -16,6 +16,8 @@ internal object Commands {
         "df -k /data",
         "cat /proc/uptime",
         PACKAGES,
+        // The name set in the TV's Settings (About › Device name), the one Cast shows.
+        "settings get global device_name",
     ).batch()
 
     /** Every 10 s on Overview and Apps: memory per process, without `top`'s CPU sampling. */

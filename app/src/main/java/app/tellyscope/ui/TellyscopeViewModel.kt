@@ -32,6 +32,7 @@ import app.tellyscope.data.Action
 import app.tellyscope.data.ActionFailed
 import app.tellyscope.data.AppInfo
 import app.tellyscope.data.AppNames
+import app.tellyscope.data.BUNDLED_LAUNCHER
 import app.tellyscope.data.Changelog
 import app.tellyscope.data.ConnectResult
 import app.tellyscope.data.Device
@@ -1150,10 +1151,8 @@ class TellyscopeViewModel(
             updateDevice(id) { it.copy(launcher = LauncherFlow(pkg = pkg, fire = FireInstall(list = unverified()))) }
             return
         }
-        if (RECOMMENDED.isEmpty()) {
-            _notice.value = Copy.NO_LAUNCHER_LIST
-            return
-        }
+        // The bundled launcher is always offered; without the list it's the only one.
+        if (SharedLists.launchers.isEmpty()) _notice.value = Copy.NO_LAUNCHER_LIST
         val listed = home?.takeIf { h -> RECOMMENDED.any { it.pkg == h } || otherLaunchers(apps).any { it.packageName == h } }
         updateDevice(id) { it.copy(launcher = listed?.let { pkg -> LauncherFlow(pkg = pkg) } ?: LauncherFlow()) }
     }
@@ -1274,6 +1273,31 @@ class TellyscopeViewModel(
                 throw e
             } catch (_: WrongApk) {
                 return@launch setFire(id) { it.copy(step = FireInstall.Step.WrongApk) }
+            } catch (_: Exception) {
+                return@launch setFire(id) { it.copy(step = FireInstall.Step.Refused, error = Copy.CANT_READ_FILE) }
+            }
+            installFetched(id, launcher, app)
+        }
+    }
+
+    /** Install on the bundled launcher ([BUNDLED_LAUNCHER]): no download, checked like one, then the usual Make Home. */
+    fun installBundledLauncher(pkg: String) {
+        val id = _state.value.selectedId ?: return
+        val pick = launcherDownload ?: return
+        val flow = _state.value.device.launcher ?: return
+        val launcher = BUNDLED_LAUNCHER.takeIf { it.pkg == pkg } ?: return
+        if (flow.fire != null) return
+        launcherJob?.cancel()
+        // store = true: X or Stop goes back to the plain picker, not Fire OS's.
+        updateDevice(id) { d -> d.copy(launcher = d.launcher?.copy(pkg = pkg, fire = FireInstall(FireInstall.Step.Reading, store = true))) }
+        launcherJob = viewModelScope.launch {
+            val app = try {
+                pick.bundled(launcher)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: WrongApk) {
+                // Refused, not WrongApk: that screen offers the Store, which doesn't have it.
+                return@launch setFire(id) { it.copy(step = FireInstall.Step.Refused, error = Copy.wrongApkText(launcher.name)) }
             } catch (_: Exception) {
                 return@launch setFire(id) { it.copy(step = FireInstall.Step.Refused, error = Copy.CANT_READ_FILE) }
             }

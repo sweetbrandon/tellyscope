@@ -109,6 +109,7 @@ import androidx.compose.ui.unit.dp
 import app.tellyscope.R
 import app.tellyscope.data.Action
 import app.tellyscope.data.AppInfo
+import app.tellyscope.data.BUNDLED_LAUNCHER
 import app.tellyscope.data.Device
 import app.tellyscope.data.LauncherRelease
 import app.tellyscope.data.Picture
@@ -198,6 +199,8 @@ data class LauncherActions(
     val fireDismiss: () -> Unit = {},
     /** Fire OS: Pick the downloaded file, after Couldn't download. */
     val firePick: () -> Unit = {},
+    /** Install on the launcher bundled in this app ([BUNDLED_LAUNCHER]). */
+    val installBundled: (String) -> Unit = {},
 )
 
 /** The Apps tab's card: a launcher without ads, from the Play Store ([fire]: the list's Fire OS one, installed by Tellyscope). Not now puts it away on this TV. */
@@ -306,7 +309,9 @@ fun LauncherScreen(
                                 }
                                 BarButtons {
                                     if (both) TextButton(onClick = { actions.fireCheck(chosen) }, enabled = flow.fire == null) { Text(Copy.DOWNLOAD_DIRECTLY.resolve()) }
-                                    IconButtonText(OpenInNew, Copy.GET_FROM_STORE.resolve()) { actions.install(chosen) }
+                                    // Not in any Store: it ships inside this app.
+                                    if (chosen == BUNDLED_LAUNCHER.pkg) Button(onClick = { actions.installBundled(chosen) }, enabled = flow.fire == null) { Text(Copy.INSTALL.resolve()) }
+                                    else IconButtonText(OpenInNew, Copy.GET_FROM_STORE.resolve()) { actions.install(chosen) }
                                 }
                             }
                             // Current, or a TV that can't take it as Home: only Open.
