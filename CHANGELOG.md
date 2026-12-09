@@ -13,6 +13,10 @@ last release under `## Unreleased`, and changes nothing else. A release
 renames that heading to its version and date. A pull request into `main`
 fails CI until this file has a section for its version.
 
+## 0.17.2 — 2026-12-09
+
+- **New:** CleanYourTV's 35 themes and wallpapers are built in: pick one on the TV in Launcher settings › Theme. [#4](../../pull/4)
+
 ## 0.17.1 — 2026-12-09
 
 - **New:** The CleanYourTV home screen is built in: pick it under Install a home screen and tap Install, no download. [#1](../../pull/1)

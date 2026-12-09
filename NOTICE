@@ -106,8 +106,8 @@ The YouTube name and logo belong to its owner. It is shown only to illustrate
 the Apps list in a screenshot.
 
 --------------------------------------------------------------------------------
-CleanYourTV launcher — https://github.com/Gathin23/cleanyourtv (launcher/, v3.7.0)
-app/src/main/assets/cleanyourtv.apk is built unmodified from that folder and
+CleanYourTV launcher and themes — https://github.com/Gathin23/cleanyourtv (launcher/ and themes/, v3.7.0)
+app/src/main/assets/cleanyourtv.apk is built from launcher/ (that folder, plus a theme picker and the themes) and
 re-signed with this fork's key. Licensed under the MIT License:
 
 MIT License
@@ -137,3 +137,6 @@ SOFTWARE.
 The Outfit typeface in launcher/app/src/main/res/font/outfit.ttf is copyright
 The Outfit Project Authors and licensed under the SIL Open Font License 1.1,
 see launcher/FONT-LICENSE-OFL.txt.
+
+The pictures in launcher/app/src/main/assets/themes/ keep their own licences (CC0, public domain, CC BY,
+CC BY-SA and others), listed with their authors in each theme folder's CREDITS.md.
