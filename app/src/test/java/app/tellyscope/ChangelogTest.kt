@@ -5,7 +5,6 @@ package app.tellyscope
 import app.tellyscope.data.Changelog
 import app.tellyscope.data.Changelog.Change
 import app.tellyscope.data.Changelog.Kind
-import app.tellyscope.data.RELEASES
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -52,7 +51,7 @@ class ChangelogTest {
     }
 
     @Test fun aPullRequestOpensOnTheMainRepo() {
-        assertEquals(RELEASES.removeSuffix("/releases") + "/pull/249", Changelog.pullUrl(249))
+        assertEquals("https://github.com/man15h/tellyscope/pull/249", Changelog.pullUrl(249))
         assertTrue(Changelog.pullUrl(249).endsWith("/tellyscope/pull/249"))
     }
 
