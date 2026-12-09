@@ -15,6 +15,13 @@ class ParsersTest {
         assertNull(Parsers.cpuTimes("cpu0 1 2 3 4"))
     }
 
+    @Test fun deviceNameSkipsUnsetAndErrors() {
+        assertEquals("Office Shield TV", Parsers.deviceName("Office Shield TV\n"))
+        assertNull(Parsers.deviceName("null\n"))
+        assertNull(Parsers.deviceName(""))
+        assertNull(Parsers.deviceName("Exception occurred while executing 'get':\njava.lang.SecurityException"))
+    }
+
     @Test fun memoryPrefersMemAvailable() {
         val m = Parsers.memory("MemTotal:        2048000 kB\nMemFree:  100000 kB\nMemAvailable:    900000 kB\nCached: 5 kB\n")
         assertEquals(Parsers.Memory(2048000, 900000, freeKb = 100000), m)

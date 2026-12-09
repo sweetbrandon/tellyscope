@@ -60,6 +60,8 @@ data class Device(
     val loggedOutAt: Long? = null,
     /** Fire OS's version, like `8.1.4.9`, shown instead of [android]; null on anything else. */
     val fireOs: String? = null,
+    /** The name set on the TV itself (Settings › About › Device name); below [nickname], above the model. */
+    val deviceName: String? = null,
 )
 
 /**
@@ -74,6 +76,7 @@ data class LastKnown(
     val storageUsedGb: Double? = null,
     val storageTotalGb: Double? = null,
     val fireOs: String? = null,
+    val deviceName: String? = null,
 )
 
 sealed interface ConnectResult {

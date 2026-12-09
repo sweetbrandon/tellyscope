@@ -23,6 +23,8 @@ data class Stats(
     val storage: Parsers.Storage? = null,
     val uptimeSeconds: Long? = null,
     val model: String? = null,
+    /** The name the owner gave the TV in its Settings; null where unset or unreadable. */
+    val deviceName: String? = null,
     val manufacturer: String? = null,
     /** The name on the box; the manufacturer can be the factory (Philips TVs say TPV). */
     val brand: String? = null,
@@ -324,7 +326,7 @@ class DeviceMonitor(
     }
 
     private suspend fun readSlow(): Stats? {
-        val (getprop, df, uptime, pm) = Commands.split(run(Commands.SLOW) ?: return null, 4)
+        val (getprop, df, uptime, pm, deviceName) = Commands.split(run(Commands.SLOW) ?: return null, 5)
         val props = Parsers.props(getprop)
         return Stats(
             cpuPercent = null,
@@ -332,6 +334,7 @@ class DeviceMonitor(
             storage = Parsers.storage(df),
             uptimeSeconds = Parsers.uptimeSeconds(uptime),
             model = props["ro.product.model"],
+            deviceName = Parsers.deviceName(deviceName),
             manufacturer = props["ro.product.manufacturer"],
             brand = props["ro.product.brand"],
             androidVersion = props["ro.build.version.release"],

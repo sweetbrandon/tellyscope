@@ -55,14 +55,14 @@ class DeviceStore(private val file: File) {
         clean(d.lastKnown?.manufacturer), clean(d.lastKnown?.brand), clean(d.lastKnown?.android),
         d.lastKnown?.softwareMonth?.toString().orEmpty(),
         d.lastKnown?.storageUsedGb?.toString().orEmpty(), d.lastKnown?.storageTotalGb?.toString().orEmpty(),
-        d.loggedOutAt?.toString().orEmpty(), clean(d.service), clean(d.lastKnown?.fireOs),
+        d.loggedOutAt?.toString().orEmpty(), clean(d.service), clean(d.lastKnown?.fireOs), clean(d.lastKnown?.deviceName),
     ).joinToString("\t")
 
     private fun parse(line: String): SavedDevice? {
         val f = line.split('\t')
         // 7 fields: written before the history key existed; 8 before the last-known facts; 14 before logout;
-        // 15 before the wireless service name; 16 before the Fire OS version.
-        if (f.size !in setOf(7, 8, 14, 15, 16, 17) || f[0] != VERSION) return null
+        // 15 before the wireless service name; 16 before the Fire OS version; 17 before the device name.
+        if (f.size !in setOf(7, 8, 14, 15, 16, 17, 18) || f[0] != VERSION) return null
         val lastKnown = if (f.size >= 14 && (f.subList(8, 14) + f.drop(16)).any { it.isNotEmpty() }) {
             LastKnown(
                 manufacturer = f[8].ifEmpty { null },
@@ -72,6 +72,7 @@ class DeviceStore(private val file: File) {
                 storageUsedGb = f[12].ifEmpty { null }?.let { it.toDoubleOrNull() ?: return null },
                 storageTotalGb = f[13].ifEmpty { null }?.let { it.toDoubleOrNull() ?: return null },
                 fireOs = f.getOrNull(16)?.ifEmpty { null },
+                deviceName = f.getOrNull(17)?.ifEmpty { null },
             )
         } else null
         return SavedDevice(

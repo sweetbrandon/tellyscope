@@ -524,7 +524,7 @@ private fun AppMenu(state: UiState, actions: DeviceActions) {
         onDismiss = { about = false },
     )
     if (forgetting) ForgetDialog(name(device), onForget = { forgetting = false; actions.forget(device.id) }, onDismiss = { forgetting = false })
-    if (renaming) RenameDialog(device.nickname.orEmpty(), device.model ?: networkName(device), onSave = { renaming = false; actions.rename(device.id, it) }, onDismiss = { renaming = false })
+    if (renaming) RenameDialog(device.nickname.orEmpty(), device.deviceName ?: device.model ?: networkName(device), onSave = { renaming = false; actions.rename(device.id, it) }, onDismiss = { renaming = false })
     val c = MaterialTheme.colorScheme
     val context = LocalContext.current
     val others = state.device.access?.others.orEmpty().size

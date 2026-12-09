@@ -3,6 +3,7 @@
 package app.tellyscope.ui
 
 import app.tellyscope.data.AppNames
+import app.tellyscope.data.BUNDLED_LAUNCHER
 import app.tellyscope.data.KnownLauncher
 import app.tellyscope.data.SharedLists
 
@@ -24,7 +25,9 @@ data class Recommended(
  * says what the launcher has, signed or not; whether its service may go on is [SharedLists.serviceLaunchers].
  */
 val RECOMMENDED: List<Recommended> get() =
-    SharedLists.launchers.mapNotNull { l -> l.about?.let { Recommended(l.pkg, l.name, it, l.pkg in SharedLists.listedServiceLaunchers, l) } }
+    SharedLists.launchers.mapNotNull { l -> l.about?.let { Recommended(l.pkg, l.name, it, l.pkg in SharedLists.listedServiceLaunchers, l) } } +
+        listOfNotNull(Recommended(BUNDLED_LAUNCHER.pkg, BUNDLED_LAUNCHER.name, BUNDLED_LAUNCHER.about!!, false, BUNDLED_LAUNCHER)
+            .takeIf { SharedLists.launchers.none { it.pkg == BUNDLED_LAUNCHER.pkg } })
 
 fun launcherName(pkg: String) = RECOMMENDED.firstOrNull { it.pkg == pkg }?.name ?: AppNames.fallback(pkg)
 

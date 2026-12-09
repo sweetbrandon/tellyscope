@@ -254,6 +254,7 @@ class AdbDeviceSource(
         storageUsedGb = s.storage?.let { tenths(it.usedKb) } ?: old?.storageUsedGb,
         storageTotalGb = s.storage?.let { tenths(it.totalKb) } ?: old?.storageTotalGb,
         fireOs = s.fireOsVersion ?: old?.fireOs,
+        deviceName = s.deviceName ?: old?.deviceName,
     )
 
     private fun tenths(kb: Long) = Math.round(kb / 104_857.6) / 10.0
@@ -1476,6 +1477,7 @@ class AdbDeviceSource(
             // Read after state: the link writes it first, so a fresh refusal never shows an old logout.
             loggedOutAt = link?.loggedOutAt?.value?.takeIf { state == AdbState.NOT_ALLOWED },
             fireOs = stats?.fireOsVersion ?: saved[id]?.lastKnown?.fireOs,
+            deviceName = stats?.deviceName ?: saved[id]?.lastKnown?.deviceName,
         )
     }
 

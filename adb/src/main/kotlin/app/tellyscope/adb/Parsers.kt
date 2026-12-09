@@ -311,6 +311,10 @@ object Parsers {
         }
     }
 
+    /** `settings get global device_name`: prints `null` when unset; a shell error is no name. */
+    fun deviceName(out: String): String? =
+        out.trim().takeUnless { it.isEmpty() || it == "null" || '\n' in it || it.startsWith("Exception") }
+
     /** `getprop` lines: `[ro.product.model]: [XK03H]`. */
     fun props(getprop: String): Map<String, String> = getprop.lineSequence().mapNotNull { line ->
         val m = Regex("""\[(.+?)]: \[(.*)]""").matchEntire(line.trim()) ?: return@mapNotNull null

@@ -36,10 +36,24 @@ class RateLimited(val until: Long?) : IOException("rate-limited")
 /** The APK isn't the launcher it should be ([KnownLauncher.accepts]): another package, or not signed by its developer. */
 class WrongApk : IOException("not the launcher")
 
+/**
+ * The CleanYourTV launcher (github.com/Gathin23/cleanyourtv, MIT), shipped inside this app as `assets/cleanyourtv.apk`:
+ * installed with no download or Store. [KnownLauncher.signers] pins this fork's own signing key for it.
+ */
+val BUNDLED_LAUNCHER = KnownLauncher(
+    pkg = "com.gathin.tvhome",
+    name = "CleanYourTV",
+    about = "Built into this app: no ads, no suggestions, just your apps. Installs without a download.",
+    signers = setOf("d84f0a4923f51d287b3000c9947018073a35416200112342b85b0b615a2cd048"),
+)
+
 /** A launcher's APK the user downloaded and picked, checked before anything reaches the TV. Faked in tests. */
 interface LauncherPick {
     /** Throws [WrongApk], or IOException when it can't be read. */
     suspend fun open(uri: Uri, launcher: KnownLauncher): PickedApp
+
+    /** [BUNDLED_LAUNCHER] from the app's assets, checked like a download. Throws [WrongApk], or IOException. */
+    suspend fun bundled(launcher: KnownLauncher): PickedApp = throw IOException("no bundled launcher")
 }
 
 /**
@@ -81,6 +95,14 @@ open class AndroidLauncherPick(context: Context) : LauncherPick {
         read(file, launcher)
     }
 
+    override suspend fun bundled(launcher: KnownLauncher): PickedApp = withContext(Dispatchers.IO) {
+        dir.deleteRecursively()
+        dir.mkdirs()
+        val file = File(dir, apkName(launcher))
+        ctx.assets.open(BUNDLED_ASSET).use { input -> file.outputStream().use { input.copyTo(it) } }
+        read(file, launcher)
+    }
+
     /** The package manager checks the APK's signature while it reads the certificates. */
     protected fun read(file: File, launcher: KnownLauncher): PickedApp {
         val pm = ctx.packageManager
@@ -107,5 +129,7 @@ open class AndroidLauncherPick(context: Context) : LauncherPick {
         )
     }
 }
+
+private const val BUNDLED_ASSET = "cleanyourtv.apk"
 
 private fun sha256(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }

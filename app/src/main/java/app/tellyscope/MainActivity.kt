@@ -367,6 +367,7 @@ fun TellyscopeApp(vm: TellyscopeViewModel) {
                 fireChoose = vm::chooseFireLauncher,
                 fireTrust = vm::trustLauncherList,
                 fireInstall = vm::installLauncherApk,
+                installBundled = vm::installBundledLauncher,
                 fireDismiss = vm::dismissLauncherApk,
                 firePick = { pickLauncherApk.launch(arrayOf(InDownloads.APK)) },
             ),
