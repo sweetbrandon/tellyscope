@@ -1151,10 +1151,8 @@ class TellyscopeViewModel(
             updateDevice(id) { it.copy(launcher = LauncherFlow(pkg = pkg, fire = FireInstall(list = unverified()))) }
             return
         }
-        if (RECOMMENDED.isEmpty()) {
-            _notice.value = Copy.NO_LAUNCHER_LIST
-            return
-        }
+        // The bundled launcher is always offered; without the list it's the only one.
+        if (SharedLists.launchers.isEmpty()) _notice.value = Copy.NO_LAUNCHER_LIST
         val listed = home?.takeIf { h -> RECOMMENDED.any { it.pkg == h } || otherLaunchers(apps).any { it.packageName == h } }
         updateDevice(id) { it.copy(launcher = listed?.let { pkg -> LauncherFlow(pkg = pkg) } ?: LauncherFlow()) }
     }
@@ -1287,7 +1285,7 @@ class TellyscopeViewModel(
         val id = _state.value.selectedId ?: return
         val pick = launcherDownload ?: return
         val flow = _state.value.device.launcher ?: return
-        val launcher = apkLauncher(pkg)?.takeIf { it.pkg == BUNDLED_LAUNCHER.pkg } ?: return
+        val launcher = BUNDLED_LAUNCHER.takeIf { it.pkg == pkg } ?: return
         if (flow.fire != null) return
         launcherJob?.cancel()
         // store = true: X or Stop goes back to the plain picker, not Fire OS's.
@@ -1298,7 +1296,8 @@ class TellyscopeViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: WrongApk) {
-                return@launch setFire(id) { it.copy(step = FireInstall.Step.WrongApk) }
+                // Refused, not WrongApk: that screen offers the Store, which doesn't have it.
+                return@launch setFire(id) { it.copy(step = FireInstall.Step.Refused, error = Copy.wrongApkText(launcher.name)) }
             } catch (_: Exception) {
                 return@launch setFire(id) { it.copy(step = FireInstall.Step.Refused, error = Copy.CANT_READ_FILE) }
             }

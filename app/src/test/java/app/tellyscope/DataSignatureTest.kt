@@ -247,7 +247,7 @@ class DataSignatureTest {
         assertEquals(emptySet<String>(), SharedLists.serviceLaunchers)
 
         val uses = RECOMMENDED.associate { it.pkg to it.accessibility }
-        assertEquals(mapOf("com.spocky.projengmenu" to true, "me.efesser.flauncher" to false, "com.klevico.monet" to true), uses)
+        assertEquals(mapOf("com.spocky.projengmenu" to true, "me.efesser.flauncher" to false, "com.klevico.monet" to true, "com.gathin.tvhome" to false), uses)
     }
 
     /**

@@ -50,7 +50,7 @@ class LaunchersTest {
     }
 
     @Test fun theRecommendedOnesAreTheLaunchersWithAnAboutLineInFileOrder() {
-        assertEquals(SharedLists.launchers.filter { it.about != null }.map { it.pkg }, RECOMMENDED.map { it.pkg })
+        assertEquals(SharedLists.launchers.filter { it.about != null }.map { it.pkg } + app.tellyscope.data.BUNDLED_LAUNCHER.pkg, RECOMMENDED.map { it.pkg })
         assertTrue(RECOMMENDED.isNotEmpty()) // the picker opens on the first one
     }
 

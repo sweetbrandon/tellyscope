@@ -25,9 +25,10 @@ data class Recommended(
  * says what the launcher has, signed or not; whether its service may go on is [SharedLists.serviceLaunchers].
  */
 val RECOMMENDED: List<Recommended> get() =
-    SharedLists.launchers.mapNotNull { l -> l.about?.let { Recommended(l.pkg, l.name, it, l.pkg in SharedLists.listedServiceLaunchers, l) } } +
-        listOfNotNull(Recommended(BUNDLED_LAUNCHER.pkg, BUNDLED_LAUNCHER.name, BUNDLED_LAUNCHER.about!!, false, BUNDLED_LAUNCHER)
-            .takeIf { SharedLists.launchers.none { it.pkg == BUNDLED_LAUNCHER.pkg } })
+    SharedLists.launchers.filter { it.pkg != BUNDLED_LAUNCHER.pkg }
+        .mapNotNull { l -> l.about?.let { Recommended(l.pkg, l.name, it, l.pkg in SharedLists.listedServiceLaunchers, l) } } +
+        // Fork: always last, and always our own entry, so a list can't change how the bundled APK is checked.
+        Recommended(BUNDLED_LAUNCHER.pkg, BUNDLED_LAUNCHER.name, BUNDLED_LAUNCHER.about!!, false, BUNDLED_LAUNCHER)
 
 fun launcherName(pkg: String) = RECOMMENDED.firstOrNull { it.pkg == pkg }?.name ?: AppNames.fallback(pkg)
 
