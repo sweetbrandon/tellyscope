@@ -13,7 +13,7 @@ object Changelog {
      * The pull request on the main repo. The file's own links are relative, so GitHub resolves them
      * against whichever fork shows it: only the number is kept.
      */
-    fun pullUrl(pr: Int) = "$UPSTREAM/pull/$pr"
+    fun pullUrl(pr: Int) = RELEASES.removeSuffix("/releases") + "/pull/$pr"
 
     enum class Kind { New, Improved, Fixed }
 

@@ -5,9 +5,6 @@ package app.tellyscope.data
 /** Where releases are published: the app's own GitHub repo (this fork's). */
 const val RELEASES = "https://github.com/sweetbrandon/tellyscope/releases"
 
-/** The original project, whose pull requests CHANGELOG.md's links name. */
-const val UPSTREAM = "https://github.com/man15h/tellyscope"
-
 /** A newer Tellyscope than the one running. [apk] is its release's APK link; null when the release has none this build can install. */
 data class Update(val version: String, val notes: String, val url: String, val apk: String? = null)
 

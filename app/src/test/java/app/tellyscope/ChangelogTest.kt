@@ -51,7 +51,7 @@ class ChangelogTest {
     }
 
     @Test fun aPullRequestOpensOnTheMainRepo() {
-        assertEquals("https://github.com/man15h/tellyscope/pull/249", Changelog.pullUrl(249))
+        assertEquals("https://github.com/sweetbrandon/tellyscope/pull/249", Changelog.pullUrl(249))
         assertTrue(Changelog.pullUrl(249).endsWith("/tellyscope/pull/249"))
     }
 
