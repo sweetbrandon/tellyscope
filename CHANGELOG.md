@@ -13,6 +13,12 @@ last release under `## Unreleased`, and changes nothing else. A release
 renames that heading to its version and date. A pull request into `main`
 fails CI until this file has a section for its version.
 
+## 0.17.1 — 2026-12-09
+
+- **New:** The CleanYourTV home screen is built in: pick it under Install a home screen and tap Install, no download. [#1](../../pull/1)
+- **Improved:** TVs show the name set on the TV, like "Office Shield TV", instead of the model. [#1](../../pull/1)
+- **Improved:** Updates come from this fork's releases (sweetbrandon/tellyscope). [#2](../../pull/2)
+
 ## 0.17.0 — 2026-11-25
 
 - **New:** In Files, tapping a video, song or picture offers Open on TV, which uses the TV's player, gallery or browser and installs VLC only when none can, and every file offers Delete on TV, after asking first. [#449](../../pull/449), [#462](../../pull/462), [#467](../../pull/467)

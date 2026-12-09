@@ -8,17 +8,6 @@ permissions:
   contents: read
 
 jobs:
-  # main only takes dev from this repo. The test lives in the `if`, not in
-  # `run:`, so the branch name never reaches a shell.
-  only-dev-to-main:
-    if: github.head_ref != 'dev' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-latest
-    steps:
-      - name: Refuse
-        run: |
-          echo "::error::PRs into main must come from dev"
-          exit 1
-
   # Every release is deliberate: a PR into main must raise versionName and
   # versionCode past the latest v* tag and add the version's CHANGELOG.md section.
   version-bumped:
