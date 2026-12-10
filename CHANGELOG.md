@@ -13,6 +13,10 @@ last release under `## Unreleased`, and changes nothing else. A release
 renames that heading to its version and date. A pull request into `main`
 fails CI until this file has a section for its version.
 
+## 0.17.7 — 2026-12-10
+
+- **Improved:** CleanYourTV's theme list is a narrow see-through panel on the right, so the preview shows. [#9](../../pull/9)
+
 ## 0.17.6 — 2026-12-10
 
 - **New:** Tweaks' Home screen card offers Update when the TV has an older CleanYourTV, no uninstall needed. [#8](../../pull/8)
