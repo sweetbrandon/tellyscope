@@ -72,6 +72,7 @@ class LastStateBook(private val dir: File, private val text: (UiText) -> String)
         .put("builtInLauncher", a.builtInLauncher).put("homeBack", a.homeBack).put("homeService", a.homeService)
         .put("homeServiceOff", a.homeServiceOff).put("homeServiceNote", a.homeServiceNote).put("listKeep", a.listKeep)
         .put("warn", a.warn).put("launchable", a.launchable).put("tvHome", a.tvHome).put("disabledByTv", a.disabledByTv)
+        .put("versionCode", a.versionCode)
 
     private fun app(o: JSONObject) = AppInfo(
         packageName = o.getString("pkg"),
@@ -99,6 +100,7 @@ class LastStateBook(private val dir: File, private val text: (UiText) -> String)
         launchable = o.optBoolean("launchable"),
         tvHome = o.optBoolean("tvHome", true),
         disabledByTv = o.optBoolean("disabledByTv"),
+        versionCode = o.long("versionCode"),
     )
 
     private fun listsJson(s: Suggestions): JSONObject = when (s) {

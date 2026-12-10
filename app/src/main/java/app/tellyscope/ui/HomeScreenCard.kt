@@ -99,10 +99,11 @@ fun HomeScreenBlock(ui: DeviceUi, actions: DeviceActions, fire: Boolean = false)
     }
     // The built-in launcher, one tap away until it's on the TV, and again whenever this app carries a newer one.
     val bundled = ui.apps.firstOrNull { it.packageName == BUNDLED_LAUNCHER.pkg }
-    if (!fire && ui.apps.isNotEmpty() && (bundled == null || bundledIsNewer(bundled.version))) {
+    if (!fire && ui.apps.isNotEmpty() && (bundled == null || bundledIsNewer(bundled.versionCode))) {
         Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(BUNDLED_LAUNCHER.name, style = MaterialTheme.typography.bodyLarge)
-            val about = if (bundled == null) BUNDLED_LAUNCHER.about else "${bundled.version} → ${BuildConfig.CLEANYOURTV_VERSION}"
+            // An update names the version it brings; the TV's own is only a number here.
+            Text(if (bundled == null) BUNDLED_LAUNCHER.name else "${BUNDLED_LAUNCHER.name} ${BuildConfig.CLEANYOURTV_VERSION}", style = MaterialTheme.typography.bodyLarge)
+            val about = if (bundled == null) BUNDLED_LAUNCHER.about else null
             about?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             FilledTonalButton(onClick = actions.installCleanYourTv, enabled = !locked) {
                 Text((if (bundled == null) Copy.INSTALL else Copy.installButton(InstallKind.UPDATE)).resolve())

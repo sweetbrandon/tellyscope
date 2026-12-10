@@ -572,6 +572,7 @@ class AdbDeviceSource(
                 warn = SharedLists.warn[p.name],
                 launchable = p.name in launchable,
                 tvHome = p.name in tvHome,
+                versionCode = p.versionCode,
             )
         }.sortedBy { it.label.lowercase() }
     }

@@ -245,27 +245,33 @@ class HomeServiceTest {
         assertEquals(1, installs)
     }
 
-    private fun cleanYourTv(version: String) = AppInfo(BUNDLED_LAUNCHER.pkg, "CleanYourTV", null, false, true, null, version, removable = true, answersHome = true)
+    private fun cleanYourTv(code: Long?) =
+        AppInfo(BUNDLED_LAUNCHER.pkg, "CleanYourTV", null, false, true, null, "", removable = true, answersHome = true, versionCode = code)
 
     @Test fun cleanYourTvUpToDateOnTheTvIsJustARow() {
-        card(stock, cleanYourTv(BuildConfig.CLEANYOURTV_VERSION))
+        card(stock, cleanYourTv(BuildConfig.CLEANYOURTV_VERSION_CODE))
         compose.onNodeWithText(Copy.INSTALL.text()).assertDoesNotExist()
+        compose.onNodeWithText(Copy.installButton(InstallKind.UPDATE).text()).assertDoesNotExist()
+    }
+
+    /** The TV didn't print its versionCode (old pm): no Update, since it may well be current. */
+    @Test fun cleanYourTvOfUnknownVersionOffersNoUpdate() {
+        card(stock, cleanYourTv(null))
         compose.onNodeWithText(Copy.installButton(InstallKind.UPDATE).text()).assertDoesNotExist()
     }
 
     @Test fun anOlderCleanYourTvOffersUpdate() {
         var installs = 0
-        card(stock, cleanYourTv("1.0"), actions = DeviceActions(installCleanYourTv = { installs++ }))
-        compose.onNodeWithText("1.0 → ${BuildConfig.CLEANYOURTV_VERSION}").assertExists()
+        card(stock, cleanYourTv(BuildConfig.CLEANYOURTV_VERSION_CODE - 1), actions = DeviceActions(installCleanYourTv = { installs++ }))
+        compose.onNodeWithText("CleanYourTV ${BuildConfig.CLEANYOURTV_VERSION}").assertExists()
         compose.onNodeWithText(Copy.installButton(InstallKind.UPDATE).text()).performScrollTo().performClick()
         assertEquals(1, installs)
     }
 
-    @Test fun bundledVersionsCompareByNumber() {
-        assertTrue(bundledIsNewer("3.7.1", "3.7.3"))
-        assertTrue(bundledIsNewer("3.9", "3.10"))
-        assertTrue(bundledIsNewer("3.7", "3.7.1"))
-        assertFalse(bundledIsNewer("3.7.3", "3.7.3"))
-        assertFalse(bundledIsNewer("3.8.0", "3.7.3"))
+    @Test fun bundledVersionsCompareByVersionCode() {
+        assertTrue(bundledIsNewer(17, 20))
+        assertFalse(bundledIsNewer(20, 20))
+        assertFalse(bundledIsNewer(21, 20))
+        assertFalse(bundledIsNewer(null, 20))
     }
 }

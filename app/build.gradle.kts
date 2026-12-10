@@ -32,8 +32,8 @@ android {
         minSdk = 26
         targetSdk = 37
         // A PR into main must raise both past the latest v* tag (.github/workflows/release-check.yml).
-        versionCode = 37
-        versionName = "0.17.7"
+        versionCode = 38
+        versionName = "0.17.8"
 
         // An alpha tag (release.yml, vX.Y.Z-alpha.N on dev) passes -Ptellyscope.alpha=N:
         // a separate app ID, so it installs next to the release.
@@ -49,8 +49,10 @@ android {
         val data = providers.gradleProperty("tellyscope.data").orNull ?: "https://raw.githubusercontent.com/man15h/tellyscope/$dataBranch/data/"
         buildConfigField("String", "DATA_BASE", "\"$data\"")
         // The CleanYourTV version in assets/cleanyourtv.apk, built from launcher/ (CONTRIBUTING): Update shows on an older one.
-        val launcherVersion = Regex("versionName '([^']+)'").find(rootProject.file("launcher/app/build.gradle").readText())!!.groupValues[1]
+        val launcherGradle = rootProject.file("launcher/app/build.gradle").readText()
+        val launcherVersion = Regex("versionName '([^']+)'").find(launcherGradle)!!.groupValues[1]
         buildConfigField("String", "CLEANYOURTV_VERSION", "\"$launcherVersion\"")
+        buildConfigField("long", "CLEANYOURTV_VERSION_CODE", Regex("versionCode (\\d+)").find(launcherGradle)!!.groupValues[1] + "L")
     }
 
     // Two builds of one app: the same app ID and release key. github is the APK on GitHub releases;

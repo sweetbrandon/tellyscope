@@ -13,6 +13,10 @@ last release under `## Unreleased`, and changes nothing else. A release
 renames that heading to its version and date. A pull request into `main`
 fails CI until this file has a section for its version.
 
+## 0.17.8 — 2026-12-10
+
+- **Fixed:** CleanYourTV's Update button shows only when the TV's copy is older. [#10](../../pull/10)
+
 ## 0.17.7 — 2026-12-10
 
 - **Improved:** CleanYourTV's theme list is a narrow see-through panel on the right, so the preview shows. [#9](../../pull/9)

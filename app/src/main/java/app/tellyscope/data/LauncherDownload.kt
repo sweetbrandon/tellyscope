@@ -48,16 +48,9 @@ val BUNDLED_LAUNCHER = KnownLauncher(
     signers = setOf("d84f0a4923f51d287b3000c9947018073a35416200112342b85b0b615a2cd048"),
 )
 
-/** True when [installed] (a versionName such as "3.7.1") is older than the CleanYourTV in this app, [bundled]. */
-fun bundledIsNewer(installed: String, bundled: String = BuildConfig.CLEANYOURTV_VERSION): Boolean {
-    val a = installed.split('.').map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
-    val b = bundled.split('.').map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
-    for (i in 0 until maxOf(a.size, b.size)) {
-        val d = b.getOrElse(i) { 0 } - a.getOrElse(i) { 0 }
-        if (d != 0) return d > 0
-    }
-    return false
-}
+/** True when the TV's CleanYourTV, at [installed] (its versionCode; null when the TV didn't say), is older than this app's. */
+fun bundledIsNewer(installed: Long?, bundled: Long = BuildConfig.CLEANYOURTV_VERSION_CODE): Boolean =
+    installed != null && installed < bundled
 
 /** A launcher's APK the user downloaded and picked, checked before anything reaches the TV. Faked in tests. */
 interface LauncherPick {
