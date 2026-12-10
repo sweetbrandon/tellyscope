@@ -182,6 +182,8 @@ data class AppInfo(
     val tvHome: Boolean = true,
     /** Off, and the TV turned it off itself rather than the user: Android won't let ADB turn it back on. */
     val disabledByTv: Boolean = false,
+    /** `pm list packages --show-versioncode`; null where the TV's pm doesn't print it. */
+    val versionCode: Long? = null,
 ) {
     /** On, and has a launcher icon or is a launcher (opened through HOME): its row's Open and the Remote's app list offer it. */
     val opens: Boolean get() = enabled && (launchable || answersHome || builtInLauncher)
