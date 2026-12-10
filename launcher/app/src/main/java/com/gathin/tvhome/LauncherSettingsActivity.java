@@ -257,7 +257,14 @@ public final class LauncherSettingsActivity extends Activity {
             content.removeView(preview);
         });
         picker.show();
-        if (picker.getWindow() != null) picker.getWindow().setDimAmount(0.25f);
+        android.view.Window w = picker.getWindow();
+        if (w != null) {
+            // A narrow, 40% see-through panel on the right edge, so most of the previewed wallpaper shows.
+            w.setDimAmount(0f);
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x99101419));
+            w.setGravity(android.view.Gravity.END);
+            w.setLayout((int) (getResources().getDisplayMetrics().widthPixels * 0.3f), android.view.ViewGroup.LayoutParams.MATCH_PARENT);
+        }
     }
 
     private void themeApplied(String name, boolean ok) {
