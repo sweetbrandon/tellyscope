@@ -48,13 +48,13 @@ public class BundledThemesTest {
     @Test public void theTileOrderFollowsTheNewDock() {
         java.util.List<String> a = java.util.Arrays.asList("com.netflix.ninja"), b = java.util.Arrays.asList("com.google.android.youtube.tv");
         Order saved = new Order(Order.dockKey(a), java.util.Arrays.asList("x/.A", "y/.B"), 1);
-        Order moved = BundledThemes.rekey(saved, a, b);
+        Order moved = BundledThemes.rekey(saved, a, b, true, 4);
         assertEquals(Order.dockKey(b), moved.dock);
         assertEquals(saved.keys, moved.keys);
         assertEquals(1, moved.docked);
-        assertEquals(null, BundledThemes.rekey(saved, b, a));     // it no longer applied: leave it ignored
-        assertEquals(null, BundledThemes.rekey(saved, a, a));     // same dock: nothing to rewrite
-        assertEquals(null, BundledThemes.rekey(null, a, b));
+        assertEquals(null, BundledThemes.rekey(saved, b, a, true, 4));     // it no longer applied: leave it ignored
+        assertEquals(null, BundledThemes.rekey(saved, a, a, true, 4));     // same dock: nothing to rewrite
+        assertEquals(null, BundledThemes.rekey(null, a, b, true, 4));
     }
 
     /** The picker previews every bundled theme that ships a picture with one of them; the rest show black, as on Home. */
@@ -65,5 +65,16 @@ public class BundledThemesTest {
             String path = BundledThemes.previewAsset(theme.getName(), theme.list(), walls);
             assertEquals(theme.getName(), pictures, path != null && new File(ROOT.getParentFile(), path).isFile());
         }
+    }
+
+    /** A full-dock order moving to a fill_dock false theme keeps the dock the owner saw, not the new dock_apps. */
+    @Test public void aFullDockOrderRecordsItsDockForAThemeWithFreeSlots() {
+        java.util.List<String> a = java.util.Arrays.asList("com.netflix.ninja"), b = java.util.Arrays.asList("com.google.android.youtube.tv");
+        java.util.List<String> keys = java.util.Arrays.asList("p/.A", "q/.B", "r/.C", "s/.D", "t/.E", "u/.F");
+        Order full = new Order(Order.dockKey(a), keys, -1);
+        assertEquals(5, BundledThemes.rekey(full, a, b, false, 5).docked);
+        assertEquals(-1, BundledThemes.rekey(full, a, b, true, 5).docked);
+        assertEquals(2, BundledThemes.rekey(new Order(Order.dockKey(a), keys.subList(0, 2), -1), a, b, false, 5).docked);
+        assertEquals(3, BundledThemes.rekey(new Order(Order.dockKey(a), keys, 3), a, b, false, 5).docked);
     }
 }
