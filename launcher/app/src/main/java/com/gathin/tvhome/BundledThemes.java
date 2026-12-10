@@ -57,7 +57,7 @@ final class BundledThemes {
         Map<String, Object> kept = kept(choices.getAll());
         File orderFile = Order.file(app);
         Order order = Order.load(orderFile);
-        List<String> oldDock = Config.load(app).dockApps;
+        Config before = Config.load(app);
         apply(app, name);
         Config config = Config.load(app);
         SharedPreferences.Editor e = choices.edit();
@@ -68,7 +68,7 @@ final class BundledThemes {
             else if (v instanceof Boolean) e.putBoolean(k.getKey(), (Boolean) v);
             else if (v instanceof String) e.putString(k.getKey(), (String) v);
         }
-        Order rekeyed = rekey(order, oldDock, config.dockApps);
+        Order rekeyed = rekey(order, before.dockApps, config.dockApps, config.fillDock, before.columns);
         if (rekeyed != null) Order.save(orderFile, rekeyed);
         if (name == null) e.remove(CHOICE_KEY);
         else e.putString(CHOICE_KEY, name);
@@ -115,10 +115,15 @@ final class BundledThemes {
         return kept;
     }
 
-    /** The owner's tile order under the new theme's dock_apps, or null when there is none or it no longer applied. */
-    static Order rekey(Order order, List<String> oldDock, List<String> newDock) {
+    /**
+     * The owner's tile order under the new theme's dock_apps, or null when there is none or it no longer applied.
+     * An order saved with every dock slot filled (docked -1) records its dock size, the first [oldColumns] tiles, when
+     * the new theme leaves slots free: else the dock would be worked out from the new dock_apps against the old order.
+     */
+    static Order rekey(Order order, List<String> oldDock, List<String> newDock, boolean newFillDock, int oldColumns) {
         if (order == null || !order.dock.equals(Order.dockKey(oldDock)) || oldDock.equals(newDock)) return null;
-        return new Order(Order.dockKey(newDock), order.keys, order.docked);
+        int docked = order.docked < 0 && !newFillDock ? Math.min(oldColumns, order.keys.size()) : order.docked;
+        return new Order(Order.dockKey(newDock), order.keys, docked);
     }
 
     /**

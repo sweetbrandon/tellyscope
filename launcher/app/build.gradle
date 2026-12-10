@@ -13,8 +13,8 @@ android {
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
         minSdk 26
         targetSdk 34
-        versionCode 18
-        versionName '3.7.2'
+        versionCode 19
+        versionName '3.7.3'
     }
 
     // Personal build: sign with a fixed key when LAUNCHER_KEYSTORE points at a keystore.properties,
