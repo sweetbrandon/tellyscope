@@ -416,6 +416,7 @@ fun TellyscopeApp(vm: TellyscopeViewModel) {
                 homeServiceOn = vm::homeServiceOn,
                 dismissServiceNote = vm::dismissServiceNote,
                 installLauncher = vm::openLauncherFlow,
+                installCleanYourTv = vm::installCleanYourTv,
                 hideLauncherCard = vm::hideLauncherCard,
                 debloatGateOff = vm::debloatGateOff,
                 undo = vm::undo,

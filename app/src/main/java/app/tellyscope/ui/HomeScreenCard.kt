@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import app.tellyscope.R
 import app.tellyscope.data.Action
 import app.tellyscope.data.AppInfo
+import app.tellyscope.data.BUNDLED_LAUNCHER
 import app.tellyscope.data.FIRE_HOME_STARTER
 import app.tellyscope.data.resolve
 
@@ -91,6 +92,14 @@ fun HomeScreenBlock(ui: DeviceUi, actions: DeviceActions, fire: Boolean = false)
                 onUninstall = { actions.propose(app.packageName, Action.Uninstall) },
                 onServiceOn = { actions.homeServiceOn(app.packageName) },
             )
+        }
+    }
+    // The built-in launcher, one tap away until it's on the TV; then it's a row above with Make Home.
+    if (!fire && ui.apps.isNotEmpty() && ui.apps.none { it.packageName == BUNDLED_LAUNCHER.pkg }) {
+        Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(BUNDLED_LAUNCHER.name, style = MaterialTheme.typography.bodyLarge)
+            BUNDLED_LAUNCHER.about?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            FilledTonalButton(onClick = actions.installCleanYourTv, enabled = !locked) { Text(Copy.INSTALL.resolve()) }
         }
     }
     // Always, launcher added or not: the picker installs another or switches to one already on the TV.

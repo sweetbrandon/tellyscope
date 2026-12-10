@@ -3,6 +3,9 @@
 package app.tellyscope
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
@@ -10,8 +13,10 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import app.tellyscope.data.Action
 import app.tellyscope.data.AppInfo
+import app.tellyscope.data.BUNDLED_LAUNCHER
 import app.tellyscope.data.UiText
 import app.tellyscope.ui.AppRow
 import app.tellyscope.ui.Copy
@@ -59,7 +64,7 @@ class HomeServiceTest {
     private val stockOff = stock.copy(enabled = false, home = false, answersHome = false, protectedReason = null)
 
     private fun card(vararg apps: AppInfo, pending: Pair<String, Action>? = null, actions: DeviceActions = DeviceActions()) =
-        compose.setContent { Column { HomeScreenBlock(DeviceUi(apps = apps.toList(), pending = pending), actions) } }
+        compose.setContent { Column(Modifier.verticalScroll(rememberScrollState())) { HomeScreenBlock(DeviceUi(apps = apps.toList(), pending = pending), actions) } }
 
     private fun inDialog(text: String): SemanticsNodeInteraction = compose.onNode(hasText(text) and hasAnyAncestor(isDialog()))
 
@@ -106,7 +111,7 @@ class HomeServiceTest {
         val store = AppInfo("com.android.vending", "Google Play Store", null, true, true, null, "1.0")
         card(stock, projectivy, store, actions = DeviceActions(installLauncher = { installs++ }))
         compose.onNodeWithText(Copy.CHANGE_HOME_TEXT.text()).assertExists()
-        compose.onNode(hasText(Copy.CHANGE_HOME.text()) and androidx.compose.ui.test.hasClickAction()).performClick()
+        compose.onNode(hasText(Copy.CHANGE_HOME.text()) and androidx.compose.ui.test.hasClickAction()).performScrollTo().performClick()
         assertEquals(1, installs)
     }
 
@@ -227,5 +232,18 @@ class HomeServiceTest {
         assertTrue(on)
         compose.onNodeWithText(Copy.GOT_IT.text()).performClick()
         assertTrue(dismissed)
+    }
+
+    @Test fun cleanYourTvInstallsInOneTapUntilItsOnTheTv() {
+        var installs = 0
+        card(stock, actions = DeviceActions(installCleanYourTv = { installs++ }))
+        compose.onNodeWithText(BUNDLED_LAUNCHER.name).assertExists()
+        compose.onNodeWithText(Copy.INSTALL.text()).performScrollTo().performClick()
+        assertEquals(1, installs)
+    }
+
+    @Test fun cleanYourTvOnTheTvIsJustARow() {
+        card(stock, AppInfo(BUNDLED_LAUNCHER.pkg, "CleanYourTV", null, false, true, null, "3.7.1", removable = true, answersHome = true))
+        compose.onNodeWithText(Copy.INSTALL.text()).assertDoesNotExist()
     }
 }
