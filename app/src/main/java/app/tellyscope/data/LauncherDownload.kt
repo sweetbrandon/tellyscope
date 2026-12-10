@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import androidx.core.content.pm.PackageInfoCompat
+import app.tellyscope.BuildConfig
 import app.tellyscope.adb.ApkInfo
 import app.tellyscope.adb.Progress
 import kotlinx.coroutines.Dispatchers
@@ -46,6 +47,17 @@ val BUNDLED_LAUNCHER = KnownLauncher(
     about = "Built into this app: no ads, no suggestions, just your apps. Installs without a download.",
     signers = setOf("d84f0a4923f51d287b3000c9947018073a35416200112342b85b0b615a2cd048"),
 )
+
+/** True when [installed] (a versionName such as "3.7.1") is older than the CleanYourTV in this app, [bundled]. */
+fun bundledIsNewer(installed: String, bundled: String = BuildConfig.CLEANYOURTV_VERSION): Boolean {
+    val a = installed.split('.').map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
+    val b = bundled.split('.').map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
+    for (i in 0 until maxOf(a.size, b.size)) {
+        val d = b.getOrElse(i) { 0 } - a.getOrElse(i) { 0 }
+        if (d != 0) return d > 0
+    }
+    return false
+}
 
 /** A launcher's APK the user downloaded and picked, checked before anything reaches the TV. Faked in tests. */
 interface LauncherPick {

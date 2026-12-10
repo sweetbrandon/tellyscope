@@ -14,10 +14,13 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import app.tellyscope.BuildConfig
+import app.tellyscope.adb.InstallKind
 import app.tellyscope.data.Action
 import app.tellyscope.data.AppInfo
 import app.tellyscope.data.BUNDLED_LAUNCHER
 import app.tellyscope.data.UiText
+import app.tellyscope.data.bundledIsNewer
 import app.tellyscope.ui.AppRow
 import app.tellyscope.ui.Copy
 import app.tellyscope.ui.DeviceActions
@@ -242,8 +245,27 @@ class HomeServiceTest {
         assertEquals(1, installs)
     }
 
-    @Test fun cleanYourTvOnTheTvIsJustARow() {
-        card(stock, AppInfo(BUNDLED_LAUNCHER.pkg, "CleanYourTV", null, false, true, null, "3.7.1", removable = true, answersHome = true))
+    private fun cleanYourTv(version: String) = AppInfo(BUNDLED_LAUNCHER.pkg, "CleanYourTV", null, false, true, null, version, removable = true, answersHome = true)
+
+    @Test fun cleanYourTvUpToDateOnTheTvIsJustARow() {
+        card(stock, cleanYourTv(BuildConfig.CLEANYOURTV_VERSION))
         compose.onNodeWithText(Copy.INSTALL.text()).assertDoesNotExist()
+        compose.onNodeWithText(Copy.installButton(InstallKind.UPDATE).text()).assertDoesNotExist()
+    }
+
+    @Test fun anOlderCleanYourTvOffersUpdate() {
+        var installs = 0
+        card(stock, cleanYourTv("1.0"), actions = DeviceActions(installCleanYourTv = { installs++ }))
+        compose.onNodeWithText("1.0 → ${BuildConfig.CLEANYOURTV_VERSION}").assertExists()
+        compose.onNodeWithText(Copy.installButton(InstallKind.UPDATE).text()).performScrollTo().performClick()
+        assertEquals(1, installs)
+    }
+
+    @Test fun bundledVersionsCompareByNumber() {
+        assertTrue(bundledIsNewer("3.7.1", "3.7.3"))
+        assertTrue(bundledIsNewer("3.9", "3.10"))
+        assertTrue(bundledIsNewer("3.7", "3.7.1"))
+        assertFalse(bundledIsNewer("3.7.3", "3.7.3"))
+        assertFalse(bundledIsNewer("3.8.0", "3.7.3"))
     }
 }

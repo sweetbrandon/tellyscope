@@ -37,11 +37,14 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.tellyscope.BuildConfig
 import app.tellyscope.R
+import app.tellyscope.adb.InstallKind
 import app.tellyscope.data.Action
 import app.tellyscope.data.AppInfo
 import app.tellyscope.data.BUNDLED_LAUNCHER
 import app.tellyscope.data.FIRE_HOME_STARTER
+import app.tellyscope.data.bundledIsNewer
 import app.tellyscope.data.resolve
 
 /**
@@ -94,12 +97,16 @@ fun HomeScreenBlock(ui: DeviceUi, actions: DeviceActions, fire: Boolean = false)
             )
         }
     }
-    // The built-in launcher, one tap away until it's on the TV; then it's a row above with Make Home.
-    if (!fire && ui.apps.isNotEmpty() && ui.apps.none { it.packageName == BUNDLED_LAUNCHER.pkg }) {
+    // The built-in launcher, one tap away until it's on the TV, and again whenever this app carries a newer one.
+    val bundled = ui.apps.firstOrNull { it.packageName == BUNDLED_LAUNCHER.pkg }
+    if (!fire && ui.apps.isNotEmpty() && (bundled == null || bundledIsNewer(bundled.version))) {
         Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(BUNDLED_LAUNCHER.name, style = MaterialTheme.typography.bodyLarge)
-            BUNDLED_LAUNCHER.about?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            FilledTonalButton(onClick = actions.installCleanYourTv, enabled = !locked) { Text(Copy.INSTALL.resolve()) }
+            val about = if (bundled == null) BUNDLED_LAUNCHER.about else "${bundled.version} → ${BuildConfig.CLEANYOURTV_VERSION}"
+            about?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            FilledTonalButton(onClick = actions.installCleanYourTv, enabled = !locked) {
+                Text((if (bundled == null) Copy.INSTALL else Copy.installButton(InstallKind.UPDATE)).resolve())
+            }
         }
     }
     // Always, launcher added or not: the picker installs another or switches to one already on the TV.
