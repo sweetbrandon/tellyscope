@@ -14,6 +14,7 @@ import app.tellyscope.data.Action
 import app.tellyscope.data.AppInfo
 import app.tellyscope.data.UiText
 import app.tellyscope.ui.AppRow
+import app.tellyscope.data.BUNDLED_LAUNCHER
 import app.tellyscope.ui.Copy
 import app.tellyscope.ui.DeviceActions
 import app.tellyscope.ui.DeviceUi
@@ -227,5 +228,18 @@ class HomeServiceTest {
         assertTrue(on)
         compose.onNodeWithText(Copy.GOT_IT.text()).performClick()
         assertTrue(dismissed)
+    }
+
+    @Test fun cleanYourTvInstallsInOneTapUntilItsOnTheTv() {
+        var installs = 0
+        card(stock, actions = DeviceActions(installCleanYourTv = { installs++ }))
+        compose.onNodeWithText(BUNDLED_LAUNCHER.name).assertExists()
+        compose.onNodeWithText(Copy.INSTALL.text()).performClick()
+        assertEquals(1, installs)
+    }
+
+    @Test fun cleanYourTvOnTheTvIsJustARow() {
+        card(stock, AppInfo(BUNDLED_LAUNCHER.pkg, "CleanYourTV", null, false, true, null, "3.7.1", removable = true, answersHome = true))
+        compose.onNodeWithText(Copy.INSTALL.text()).assertDoesNotExist()
     }
 }

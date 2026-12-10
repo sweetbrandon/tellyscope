@@ -1280,6 +1280,13 @@ class TellyscopeViewModel(
         }
     }
 
+    /** The Home screen card's Install on CleanYourTV: the picker opens on it, already installing. */
+    fun installCleanYourTv() {
+        val id = _state.value.selectedId ?: return
+        updateDevice(id) { it.copy(launcher = LauncherFlow(pkg = BUNDLED_LAUNCHER.pkg)) }
+        installBundledLauncher(BUNDLED_LAUNCHER.pkg)
+    }
+
     /** Install on the bundled launcher ([BUNDLED_LAUNCHER]): no download, checked like one, then the usual Make Home. */
     fun installBundledLauncher(pkg: String) {
         val id = _state.value.selectedId ?: return

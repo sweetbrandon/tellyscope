@@ -87,6 +87,7 @@ data class DeviceActions(
     val dismissServiceNote: (String) -> Unit = {},
     /** Opens Install a home screen, from the Apps tab's card or Tweaks. */
     val installLauncher: () -> Unit = {},
+    val installCleanYourTv: () -> Unit = {},
     /** Not now on the Apps tab's card about a better home screen. */
     val hideLauncherCard: () -> Unit = {},
     /** Don't show again on the Debloat gate: Debloat goes straight to Apps from then on. */
