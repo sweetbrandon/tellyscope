@@ -13,6 +13,11 @@ last release under `## Unreleased`, and changes nothing else. A release
 renames that heading to its version and date. A pull request into `main`
 fails CI until this file has a section for its version.
 
+## 0.17.4 — 2026-12-10
+
+- **New:** CleanYourTV's theme picker previews each theme's wallpaper as you move through the list. [#6](../../pull/6)
+- **Fixed:** Picking a CleanYourTV theme keeps your icons per row, rows and tile order. [#6](../../pull/6)
+
 ## 0.17.3 — 2026-12-10
 
 - **New:** Tweaks' Home screen card has CleanYourTV with its own Install button, one tap. [#5](../../pull/5)

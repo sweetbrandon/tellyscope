@@ -31,4 +31,39 @@ public class BundledThemesTest {
             }
         }
     }
+
+    /** Icons per row and the other layout choices survive a theme pick; the wallpaper choice does not. */
+    @Test public void aPickKeepsLayoutChoicesButNotTheWallpaper() {
+        java.util.Map<String, Object> choices = new java.util.HashMap<>();
+        choices.put("columns", 6);
+        choices.put(Config.ROWS_BELOW_DOCK_KEY, 2);
+        choices.put(Config.WALLPAPER_CHOICE_KEY, "3");
+        choices.put(BundledThemes.CHOICE_KEY, "aurora");
+        java.util.Map<String, Object> kept = BundledThemes.kept(choices);
+        assertEquals(6, kept.get("columns"));
+        assertEquals(2, kept.get(Config.ROWS_BELOW_DOCK_KEY));
+        assertEquals(2, kept.size());
+    }
+
+    @Test public void theTileOrderFollowsTheNewDock() {
+        java.util.List<String> a = java.util.Arrays.asList("com.netflix.ninja"), b = java.util.Arrays.asList("com.google.android.youtube.tv");
+        Order saved = new Order(Order.dockKey(a), java.util.Arrays.asList("x/.A", "y/.B"), 1);
+        Order moved = BundledThemes.rekey(saved, a, b);
+        assertEquals(Order.dockKey(b), moved.dock);
+        assertEquals(saved.keys, moved.keys);
+        assertEquals(1, moved.docked);
+        assertEquals(null, BundledThemes.rekey(saved, b, a));     // it no longer applied: leave it ignored
+        assertEquals(null, BundledThemes.rekey(saved, a, a));     // same dock: nothing to rewrite
+        assertEquals(null, BundledThemes.rekey(null, a, b));
+    }
+
+    /** The picker previews every bundled theme that ships a picture with one of them; the rest show black, as on Home. */
+    @Test public void everyBundledThemeWithAPictureHasAPreview() {
+        for (File theme : ROOT.listFiles(File::isDirectory)) {
+            String[] walls = new File(theme, ThemeFiles.WALLPAPERS).list();
+            boolean pictures = new File(theme, Config.WALLPAPER_NAME).isFile() || (walls != null && walls.length > 0);
+            String path = BundledThemes.previewAsset(theme.getName(), theme.list(), walls);
+            assertEquals(theme.getName(), pictures, path != null && new File(ROOT.getParentFile(), path).isFile());
+        }
+    }
 }

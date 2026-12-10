@@ -198,7 +198,7 @@ public final class LauncherSettingsActivity extends Activity {
             labels[i + 1] = BundledThemes.label(names[i]);
             if (names[i].equals(current)) checked = i + 1;
         }
-        new AlertDialog.Builder(this)
+        AlertDialog picker = new AlertDialog.Builder(this)
                 .setTitle(R.string.theme_label)
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     dialog.dismiss();
@@ -219,7 +219,45 @@ public final class LauncherSettingsActivity extends Activity {
                     }, "theme").start();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .create();
+        // Preview: the focused theme's wallpaper fills the screen behind the list, so a theme can be judged before OK.
+        android.widget.ImageView preview = new android.widget.ImageView(this);
+        preview.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        preview.setBackgroundColor(0xFF000000);   // Built-in and themes without a wallpaper: plain black, as on Home
+        android.view.ViewGroup content = findViewById(android.R.id.content);
+        content.addView(preview, new android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        String[] previewing = {null};
+        java.util.concurrent.ExecutorService decoder = java.util.concurrent.Executors.newSingleThreadExecutor();
+        int width = getResources().getDisplayMetrics().widthPixels / 2;   // half size is plenty behind a dialog, and quick to decode
+        android.content.Context ctx = getApplicationContext();
+        final int start = checked;
+        java.util.function.IntConsumer show = which -> {
+            String name = which <= 0 ? null : names[which - 1];
+            previewing[0] = name;
+            if (decoder.isShutdown()) return;   // a late selection after the picker closed
+            decoder.execute(() -> {
+                android.graphics.Bitmap b = BundledThemes.preview(ctx, name, width);
+                runOnUiThread(() -> {
+                    if (java.util.Objects.equals(previewing[0], name)) preview.setImageBitmap(b);
+                });
+            });
+        };
+        picker.setOnShowListener(d -> {
+            picker.getListView().setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+                @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                    show.accept(position);
+                }
+                @Override public void onNothingSelected(android.widget.AdapterView<?> parent) { }
+            });
+            show.accept(start);
+        });
+        picker.setOnDismissListener(d -> {
+            decoder.shutdownNow();
+            content.removeView(preview);
+        });
+        picker.show();
+        if (picker.getWindow() != null) picker.getWindow().setDimAmount(0.25f);
     }
 
     private void themeApplied(String name, boolean ok) {
