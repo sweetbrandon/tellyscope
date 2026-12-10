@@ -3,6 +3,8 @@ package com.gathin.tvhome;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.AssetManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -10,7 +12,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -44,17 +49,76 @@ final class BundledThemes {
 
     /**
      * Applies [name] (null: Built-in, no theme) and records it, whether or not Launcher settings is still open:
-     * the new theme_revision is read first (resetting on-TV choices, as after a push), then the name is saved and
-     * the settings revision moves, so Home rebuilds at its next resume. Call off the main thread.
+     * the new theme_revision is read first (resetting on-TV choices, as after a push), the owner's layout choices
+     * ({@link #KEPT}) and tile order are put back, then the name is saved and the settings revision moves, so Home rebuilds at its next resume. Call off the main thread.
      */
     static synchronized void pick(Context app, String name) throws IOException {
-        apply(app, name);
-        Config.load(app);
         SharedPreferences choices = app.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE);
+        Map<String, Object> kept = kept(choices.getAll());
+        File orderFile = Order.file(app);
+        Order order = Order.load(orderFile);
+        List<String> oldDock = Config.load(app).dockApps;
+        apply(app, name);
+        Config config = Config.load(app);
         SharedPreferences.Editor e = choices.edit();
+        // Unlike a push, a pick keeps what the owner set on the TV: only the wallpaper goes with the theme.
+        for (Map.Entry<String, Object> k : kept.entrySet()) {
+            Object v = k.getValue();
+            if (v instanceof Integer) e.putInt(k.getKey(), (Integer) v);
+            else if (v instanceof Boolean) e.putBoolean(k.getKey(), (Boolean) v);
+            else if (v instanceof String) e.putString(k.getKey(), (String) v);
+        }
+        Order rekeyed = rekey(order, oldDock, config.dockApps);
+        if (rekeyed != null) Order.save(orderFile, rekeyed);
         if (name == null) e.remove(CHOICE_KEY);
         else e.putString(CHOICE_KEY, name);
         e.putLong(Config.SETTINGS_REVISION_KEY, choices.getLong(Config.SETTINGS_REVISION_KEY, 0) + 1).commit();
+    }
+
+    /** The picture the theme picker shows for [name] while it has focus: wallpaper.jpg, else its first collection image. */
+    static String previewAsset(String name, String[] top, String[] wallpapers) {
+        String base = ROOT + "/" + name + "/";
+        if (top != null && Arrays.asList(top).contains(Config.WALLPAPER_NAME)) return base + Config.WALLPAPER_NAME;
+        if (wallpapers == null) return null;
+        String[] sorted = wallpapers.clone();
+        Arrays.sort(sorted);
+        for (String w : sorted) if (ThemeFiles.collectionImage(w)) return base + ThemeFiles.WALLPAPERS + "/" + w;
+        return null;
+    }
+
+    /** [name]'s preview picture, decoded at about [width] px wide, or null (Built-in, no picture, unreadable). */
+    static Bitmap preview(Context ctx, String name, int width) {
+        if (name == null) return null;
+        AssetManager assets = ctx.getAssets();
+        try {
+            String path = previewAsset(name, assets.list(ROOT + "/" + name), assets.list(ROOT + "/" + name + "/" + ThemeFiles.WALLPAPERS));
+            if (path == null) return null;
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            try (InputStream in = assets.open(path)) { BitmapFactory.decodeStream(in, null, o); }
+            o.inSampleSize = 1;
+            while (o.outWidth / (o.inSampleSize * 2) >= width) o.inSampleSize *= 2;
+            o.inJustDecodeBounds = false;
+            try (InputStream in = assets.open(path)) { return BitmapFactory.decodeStream(in, null, o); }
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    /** Choices Launcher settings saves that a theme pick keeps (the wallpaper choice indexes the old theme's). */
+    static final List<String> KEPT = Arrays.asList("columns", Config.ROWS_BELOW_DOCK_KEY, "animations",
+            "advanced_effects", Config.DOCK_OPACITY_KEY, Config.CLOCK_FORMAT_KEY);
+
+    static Map<String, Object> kept(Map<String, ?> choices) {
+        Map<String, Object> kept = new HashMap<>();
+        for (String k : KEPT) if (choices.get(k) != null) kept.put(k, choices.get(k));
+        return kept;
+    }
+
+    /** The owner's tile order under the new theme's dock_apps, or null when there is none or it no longer applied. */
+    static Order rekey(Order order, List<String> oldDock, List<String> newDock) {
+        if (order == null || !order.dock.equals(Order.dockKey(oldDock)) || oldDock.equals(newDock)) return null;
+        return new Order(Order.dockKey(newDock), order.keys, order.docked);
     }
 
     /**
